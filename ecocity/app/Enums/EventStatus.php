@@ -51,4 +51,16 @@ enum EventStatus: string
     {
         return $this === self::Completed || $this === self::Cancelled;
     }
+
+    /** CSS-модификатор метки статуса. */
+    public function tagClass(): string
+    {
+        return match ($this) {
+            self::Draft => 'tag--draft',
+            self::RegistrationOpen => 'tag--open',
+            self::RegistrationClosed => 'tag--closed',
+            self::Completed => 'tag--completed',
+            self::Cancelled => 'tag--cancelled',
+        };
+    }
 }
