@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureNotBlocked;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Заголовки безопасности для всех ответов
         $middleware->append(SecurityHeaders::class);
+
+        // Заблокированный пользователь принудительно выходит; пользователь с временным
+        // паролем не может открыть ничего, кроме смены пароля и выхода
+        $middleware->appendToGroup('web', [
+            EnsureNotBlocked::class,
+            EnsurePasswordChanged::class,
+        ]);
+
+        // Гость → /login (с возвратом на исходный URL), вошедший пользователь на /login, /register → /
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
