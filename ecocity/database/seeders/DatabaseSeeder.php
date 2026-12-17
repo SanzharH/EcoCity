@@ -2,24 +2,26 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Support\SeedClock;
 use Illuminate\Database\Seeder;
 
+/**
+ * Демонстрационные данные строго по Приложению А задания.
+ * Все даты считаются от момента запуска (D), поэтому данные корректны в любой день.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        SeedClock::reset();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            DirectionSeeder::class,
+            UserSeeder::class,
+            TeamSeeder::class,
+            EventSeeder::class,
+            VolunteerApplicationSeeder::class,
+            NotificationSeeder::class,
         ]);
     }
 }
