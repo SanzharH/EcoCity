@@ -510,3 +510,8 @@ main { flex: 1; }
 .btn-row--center { justify-content: center; }
 .section-subtitle { margin-top: 1.5rem; }
 .section-actions { margin-top: 1.25rem; margin-bottom: 0; }
+
+/* Список с галочками (цели компании) */
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.check-list li { position: relative; padding-left: 2rem; }
+.check-list li::before { content: ""; position: absolute; left: 0; top: 0.15rem; width: 1.35rem; height: 1.35rem; background: url("../icons/check.svg") center / contain no-repeat; }

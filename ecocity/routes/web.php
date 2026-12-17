@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\VolunteerController;
+use App\Http\Middleware\VolunteerFormGuard;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,7 +15,17 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+
+Route::get('/volunteer', [VolunteerController::class, 'show'])->name('volunteer.show');
+Route::post('/volunteer', [VolunteerController::class, 'store'])
+    ->middleware(['guest', VolunteerFormGuard::class])
+    ->name('volunteer.store');
+Route::get('/volunteer/thanks', [VolunteerController::class, 'thanks'])->name('volunteer.thanks');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 /*
 |--------------------------------------------------------------------------
