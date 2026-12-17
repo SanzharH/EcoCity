@@ -1,0 +1,23 @@
+#!/bin/sh
+# pre-push: запускает автотесты перед отправкой в develop и main.
+# Git передаёт на stdin строки: <local ref> <local sha> <remote ref> <remote sha>
+
+ROOT=$(git rev-parse --show-toplevel)
+RUN_TESTS=0
+
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+    case "$REMOTE_REF" in
+        refs/heads/develop|refs/heads/main) RUN_TESTS=1 ;;
+    esac
+done
+
+[ "$RUN_TESTS" -eq 0 ] && exit 0
+
+printf '\033[33m[pre-push]\033[0m Отправка в develop/main — запускаю php artisan test...\n'
+
+if ! (cd "$ROOT/ecocity" && php artisan test); then
+    printf '\033[31m[pre-push]\033[0m Тесты не прошли — push отклонён.\n' >&2
+    exit 1
+fi
+
+exit 0
