@@ -73,10 +73,13 @@
     </header>
 
     <main id="content" tabindex="-1">
-        @if (session('status') || session('error') || session('warning'))
+        @if (session('status') || session('info') || session('error') || session('warning'))
             <div class="container flash-area">
                 @if (session('status'))
                     <div class="alert" role="status">{{ session('status') }}</div>
+                @endif
+                @if (session('info'))
+                    <div class="alert alert--info" role="status">{{ session('info') }}</div>
                 @endif
                 @if (session('warning'))
                     <div class="alert alert--warning" role="status">{{ session('warning') }}</div>

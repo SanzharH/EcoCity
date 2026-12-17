@@ -27,4 +27,14 @@ enum VolunteerApplicationStatus: string
     {
         return in_array($to, $this->allowedTransitions(), true);
     }
+
+    /** CSS-модификатор метки статуса. */
+    public function tagClass(): string
+    {
+        return match ($this) {
+            self::Pending => 'tag--closed',
+            self::Approved => 'tag--open',
+            self::Rejected => 'tag--cancelled',
+        };
+    }
 }
