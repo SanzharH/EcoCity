@@ -1,0 +1,93 @@
+#!/bin/sh
+# pre-commit: проверяет только индексированные (staged) файлы.
+#  1. запрет коммита .env и файлов крупнее 1 МБ;
+#  2. синтаксис PHP (php -l);
+#  3. отладочные вызовы dd( / dump( / var_dump( / ray( в PHP и Blade;
+#  4. стиль кода через Laravel Pint (vendor/bin/pint --test).
+
+ROOT=$(git rev-parse --show-toplevel)
+APP_DIR="ecocity"
+MAX_SIZE=1048576
+FAILED=0
+
+fail() {
+    printf '\033[31m[pre-commit]\033[0m %s\n' "$1" >&2
+    FAILED=1
+}
+
+# Список добавленных/изменённых файлов из индекса (без удалённых)
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$STAGED" ] && exit 0
+
+PHP_FILES=""
+
+for FILE in $STAGED; do
+    BASE=$(basename "$FILE")
+
+    # 1. .env и любые его копии (кроме .env.example)
+    case "$BASE" in
+        .env.example) ;;
+        .env|.env.*) fail "$FILE: файлы окружения .env нельзя добавлять в репозиторий" ;;
+    esac
+
+    # Размер файла в индексе
+    SIZE=$(git cat-file -s ":$FILE" 2>/dev/null || echo 0)
+    if [ "$SIZE" -gt "$MAX_SIZE" ]; then
+        fail "$FILE: размер $SIZE байт превышает 1 МБ"
+    fi
+
+    case "$FILE" in
+        *.php)
+            PHP_FILES="$PHP_FILES $FILE"
+            ;;
+    esac
+
+    # 3. Отладочные вызовы (проверяем содержимое из индекса, а не рабочей копии)
+    case "$FILE" in
+        *.php)
+            MATCHES=$(git show ":$FILE" | grep -nE '(^|[^A-Za-z0-9_>:$])(dd|dump|var_dump|ray)[[:space:]]*\(' )
+            if [ -n "$MATCHES" ]; then
+                echo "$MATCHES" | while IFS= read -r LINE; do
+                    printf '\033[31m[pre-commit]\033[0m %s:%s — отладочный вызов\n' "$FILE" "${LINE%%:*}" >&2
+                done
+                FAILED=1
+            fi
+            ;;
+    esac
+done
+
+# 2. Синтаксис PHP — проверяем версию файла из индекса
+for FILE in $PHP_FILES; do
+    OUT=$(git show ":$FILE" | php -l 2>&1)
+    if [ $? -ne 0 ]; then
+        fail "$FILE: синтаксическая ошибка PHP"
+        echo "$OUT" | grep -v '^$' >&2
+    fi
+done
+
+# 4. Стиль кода (Pint) — только для PHP-файлов проекта Laravel
+APP_PHP=""
+for FILE in $PHP_FILES; do
+    case "$FILE" in
+        "$APP_DIR"/*) APP_PHP="$APP_PHP ${FILE#"$APP_DIR"/}" ;;
+    esac
+done
+
+if [ -n "$APP_PHP" ]; then
+    if [ -f "$ROOT/$APP_DIR/vendor/bin/pint" ]; then
+        # shellcheck disable=SC2086
+        if ! (cd "$ROOT/$APP_DIR" && php vendor/bin/pint --test $APP_PHP >/dev/null 2>&1); then
+            fail "Стиль кода не соответствует Pint. Исправьте: cd $APP_DIR && vendor/bin/pint$APP_PHP"
+            (cd "$ROOT/$APP_DIR" && php vendor/bin/pint --test $APP_PHP 2>&1 | grep -E '⨯|FAIL|✗' >&2)
+        fi
+    else
+        fail "Не найден $APP_DIR/vendor/bin/pint — выполните composer install"
+    fi
+fi
+
+if [ "$FAILED" -ne 0 ]; then
+    printf '\033[31m[pre-commit]\033[0m Коммит отклонён.\n' >&2
+    exit 1
+fi
+
+exit 0

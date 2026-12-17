@@ -1,0 +1,46 @@
+#!/bin/sh
+# commit-msg: проверка сообщения по Conventional Commits (раздел 13.3 задания).
+#   <тип>(<область>)[!]: <описание>
+# Merge- и Revert-коммиты пропускаются.
+
+MSG_FILE="$1"
+# Первая непустая строка, не являющаяся комментарием
+SUBJECT=$(grep -v '^#' "$MSG_FILE" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+fail() {
+    printf '\033[31m[commit-msg]\033[0m %s\n' "$1" >&2
+    printf '  Сообщение: "%s"\n' "$SUBJECT" >&2
+    printf '  Формат:    <тип>(<область>): <описание>\n' >&2
+    printf '  Типы:      %s\n' "$TYPES" | tr '|' ' ' >&2
+    printf '  Области:   %s\n' "$SCOPES" | tr '|' ' ' >&2
+    exit 1
+}
+
+TYPES='feat|fix|test|refactor|docs|style|perf|chore|build'
+SCOPES='auth|teams|invites|events|registrations|waitlist|notifications|audit|reports|db|site|users|applications|profile|git'
+
+case "$SUBJECT" in
+    Merge\ *|Revert\ *) exit 0 ;;
+esac
+
+[ -z "$SUBJECT" ] && fail "Пустое сообщение коммита"
+
+# Запрещённые «бессодержательные» сообщения (целиком или как описание)
+DESCRIPTION=$(printf '%s' "$SUBJECT" | sed -E 's/^[a-z]+(\([a-z-]+\))?!?:[[:space:]]*//')
+LOWER=$(printf '%s' "$DESCRIPTION" | tr '[:upper:]' '[:lower:]')
+case "$LOWER" in
+    fix|fixes|update|updates|wip|123|правки|final|final2|test|tmp|changes|.)
+        fail "Запрещённое сообщение «$DESCRIPTION»: опишите, что именно изменено" ;;
+esac
+
+if ! printf '%s' "$SUBJECT" | grep -qE "^($TYPES)\(($SCOPES)\)!?: [^ ].*[^.]$"; then
+    fail "Сообщение не соответствует формату Conventional Commits"
+fi
+
+# Длина первой строки в символах, а не байтах (важно для кириллицы)
+LENGTH=$(printf '%s' "$SUBJECT" | php -r 'echo mb_strlen(stream_get_contents(STDIN), "UTF-8");')
+if [ "$LENGTH" -gt 72 ]; then
+    fail "Первая строка длиннее 72 символов ($LENGTH)"
+fi
+
+exit 0
