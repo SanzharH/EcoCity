@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\User;
 use App\Notifications\PlatformNotification;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\SendQueuedMailable;
@@ -112,5 +113,14 @@ class NotificationsAuditReportsTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
         $this->assertStringContainsString('Команда;Участник;Email;Присутствие', $csv);
         $this->assertStringContainsString('Зелёный патруль', $csv);
+    }
+
+    public function test_report_default_period_uses_almaty_date(): void
+    {
+        // 18.12 20:00 UTC — в Алматы уже 19.12
+        $this->travelTo(CarbonImmutable::parse('2026-12-18 20:00:00', 'UTC'));
+
+        $this->actingAs($this->admin())->get('/reports')->assertOk()
+            ->assertViewHas('period', fn ($period) => $period['from'] === '2025-12-19' && $period['to'] === '2027-03-19');
     }
 }
