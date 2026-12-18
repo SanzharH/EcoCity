@@ -51,4 +51,10 @@ class EventPolicy
     {
         return $user->isAdmin();
     }
+
+    /** Отчёты и экспорт — только администратор. */
+    public function viewReports(User $user): bool
+    {
+        return $user->isAdmin();
+    }
 }
