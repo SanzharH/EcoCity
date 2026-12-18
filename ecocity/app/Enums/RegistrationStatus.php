@@ -46,4 +46,14 @@ enum RegistrationStatus: string
     {
         return in_array($to, $this->allowedTransitions(), true);
     }
+
+    /** CSS-модификатор метки статуса. */
+    public function tagClass(): string
+    {
+        return match ($this) {
+            self::Confirmed => 'tag--open',
+            self::Waitlisted => 'tag--closed',
+            default => 'tag--cancelled',
+        };
+    }
 }
