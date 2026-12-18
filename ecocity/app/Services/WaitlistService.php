@@ -73,7 +73,7 @@ class WaitlistService
     }
 
     /** Подтверждает регистрацию и фиксирует текущий состав команды в таблице участников регистрации. */
-    public function confirm(EventRegistration $registration, Team $team, int $size): void
+    public function confirm(EventRegistration $registration, Team $team, int $size, bool $fromWaitlist = true): void
     {
         $registration->status = RegistrationStatus::Confirmed;
         $registration->team_size = $size;
@@ -83,10 +83,13 @@ class WaitlistService
         $this->rules->syncMembers($registration, $team);
 
         $event = $registration->event;
-        $message = 'Команда «'.$team->name.'» переведена из листа ожидания: регистрация на мероприятие «'.$event->title.'» подтверждена.';
+        [$kind, $message] = $fromWaitlist
+            ? ['registration.waitlist_confirmed', 'Команда «'.$team->name.'» переведена из листа ожидания: регистрация на мероприятие «'.$event->title.'» подтверждена.']
+            : ['registration.confirmed', 'Регистрация команды «'.$team->name.'» на мероприятие «'.$event->title.'» подтверждена.'];
 
+        // Уведомление получают все участники команды (раздел 9.1)
         foreach ($team->activeMemberships()->with('user')->get() as $membership) {
-            $membership->user->notify(new PlatformNotification('registration.waitlist_confirmed', $message, url('/events/'.$event->id)));
+            $membership->user->notify(new PlatformNotification($kind, $message, url('/events/'.$event->id)));
         }
     }
 
