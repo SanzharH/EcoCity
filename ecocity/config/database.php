@@ -61,6 +61,11 @@ return [
             'engine' => 'InnoDB',
             // Сессия MySQL работает в UTC: все даты в БД хранятся в UTC
             'timezone' => '+00:00',
+            // READ COMMITTED: после ожидания блокировки (SELECT … FOR UPDATE) каждое чтение видит
+            // свежие зафиксированные данные. При REPEATABLE READ снимок фиксируется на первом
+            // чтении транзакции, и параллельная регистрация могла бы посчитать места по устаревшим
+            // данным и превысить лимит (см. decisions.md).
+            'isolation_level' => 'READ COMMITTED',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

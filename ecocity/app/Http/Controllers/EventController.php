@@ -10,6 +10,7 @@ use App\Http\Requests\Events\EventStatusRequest;
 use App\Models\Direction;
 use App\Models\Event;
 use App\Services\EventCatalogService;
+use App\Services\EventRegistrationService;
 use App\Services\EventService;
 use App\Services\EventStatusService;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Request $request, Event $event, EventCatalogService $catalog, EventStatusService $statuses): View
+    public function show(Request $request, Event $event, EventCatalogService $catalog, EventStatusService $statuses, EventRegistrationService $registrations): View
     {
         // Черновик для всех, кроме администратора, «не существует»
         abort_unless(Gate::allows('view', $event), 404);
@@ -70,6 +71,8 @@ class EventController extends Controller
             'waitlistLength' => $waitlist->count(),
             'team' => $team,
             'isCaptain' => $catalog->captainTeam($user) !== null,
+            'teamSize' => $team?->activeMemberships()->count() ?? 0,
+            'attendanceEditable' => $isAdmin && $registrations->attendanceEditable($event),
             'teamRegistration' => $teamRegistration,
             'waitlistPosition' => $teamRegistration?->status === RegistrationStatus::Waitlisted
                 ? $waitlist->search(fn ($r) => $r->id === $teamRegistration->id) + 1
