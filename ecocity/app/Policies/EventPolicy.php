@@ -40,4 +40,15 @@ class EventPolicy
     {
         return $user->isAdmin();
     }
+
+    /** Регистрировать команду — пользователь (не администратор); что он капитан, проверяет сервис. */
+    public function register(User $user, Event $event): bool
+    {
+        return ! $user->isAdmin() && $event->status->isPublic();
+    }
+
+    public function markAttendance(User $user, Event $event): bool
+    {
+        return $user->isAdmin();
+    }
 }

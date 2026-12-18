@@ -4,6 +4,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
@@ -129,4 +130,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/events/{event}', [EventController::class, 'update'])->whereNumber('event')->name('events.update');
     Route::delete('/events/{event}', [EventController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
     Route::post('/events/{event}/status', [EventController::class, 'status'])->whereNumber('event')->name('events.status');
+
+    Route::post('/events/{event}/register', [EventRegistrationController::class, 'store'])->whereNumber('event')->name('registrations.store');
+    Route::post('/events/{event}/waitlist', [EventRegistrationController::class, 'waitlist'])->whereNumber('event')->name('registrations.waitlist');
+    Route::post('/events/{event}/attendance', [EventRegistrationController::class, 'attendance'])->whereNumber('event')->name('registrations.attendance');
+    Route::post('/registrations/{registration}/cancel', [EventRegistrationController::class, 'cancel'])->name('registrations.cancel');
+    Route::post('/registrations/{registration}/remove', [EventRegistrationController::class, 'remove'])->name('registrations.remove');
 });
