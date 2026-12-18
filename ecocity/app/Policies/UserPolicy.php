@@ -18,4 +18,10 @@ class UserPolicy
     {
         return $user->isAdmin();
     }
+
+    /** Блокировать может администратор; администратора (в том числе себя) — нельзя. */
+    public function block(User $user, User $target): bool
+    {
+        return $user->isAdmin() && ! $target->isAdmin();
+    }
 }

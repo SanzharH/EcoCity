@@ -45,6 +45,7 @@
                                 <th scope="col">Команда</th>
                                 <th scope="col">Статус</th>
                                 <th scope="col" aria-sort="{{ $ariaSort('created_at') }}"><a href="{{ $sortUrl('created_at') }}">Дата регистрации{{ $arrow('created_at') }}</a></th>
+                                <th scope="col">Действия</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -73,6 +74,26 @@
                                         @endif
                                     </td>
                                     <td class="nowrap">@datetime($user->created_at)</td>
+                                    <td>
+                                        @can('block', $user)
+                                            @if ($user->is_blocked)
+                                                <span class="small muted">{{ $user->blocked_reason }}</span>
+                                                <form class="inline-form" method="POST" action="{{ route('users.unblock', $user) }}">
+                                                    @csrf
+                                                    <button class="btn btn--outline btn--small" type="submit">Разблокировать</button>
+                                                </form>
+                                            @else
+                                                <details class="details">
+                                                    <summary class="btn btn--danger btn--small">Заблокировать…</summary>
+                                                    <form class="form" method="POST" action="{{ route('users.block', $user) }}">
+                                                        @csrf
+                                                        <x-form.input name="reason" :id="'reason-'.$user->id" label="Причина блокировки" required minlength="5" maxlength="255" />
+                                                        <div><button class="btn btn--danger btn--small" type="submit">Заблокировать</button></div>
+                                                    </form>
+                                                </details>
+                                            @endif
+                                        @endcan
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

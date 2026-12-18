@@ -517,3 +517,12 @@ main { flex: 1; }
 .check-list li::before { content: ""; position: absolute; left: 0; top: 0.15rem; width: 1.35rem; height: 1.35rem; background: url("../icons/check.svg") center / contain no-repeat; }
 .divider { border: 0; border-top: 1px solid var(--c-border); margin: 1.5rem 0; }
 .tag { white-space: nowrap; }
+
+/* Заявки в команду и раскрывающиеся формы без JavaScript */
+.request { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-start; padding: 0.85rem 0; border-bottom: 1px solid var(--c-border); }
+.request p { flex: 1 1 100%; margin: 0; }
+.details { flex: 1 1 100%; }
+.details summary { list-style: none; display: inline-flex; cursor: pointer; }
+.details summary::-webkit-details-marker { display: none; }
+.details[open] summary { margin-bottom: 0.75rem; }
+.details .form { max-width: 32rem; }
