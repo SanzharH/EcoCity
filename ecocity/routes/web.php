@@ -3,6 +3,8 @@
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
@@ -110,4 +112,28 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block');
     Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Мероприятия
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/{event}', [EventController::class, 'show'])->whereNumber('event')->name('events.show');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/events/new', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->whereNumber('event')->name('events.edit');
+    Route::put('/events/{event}', [EventController::class, 'update'])->whereNumber('event')->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
+    Route::post('/events/{event}/status', [EventController::class, 'status'])->whereNumber('event')->name('events.status');
+
+    Route::post('/events/{event}/register', [EventRegistrationController::class, 'store'])->whereNumber('event')->name('registrations.store');
+    Route::post('/events/{event}/waitlist', [EventRegistrationController::class, 'waitlist'])->whereNumber('event')->name('registrations.waitlist');
+    Route::post('/events/{event}/attendance', [EventRegistrationController::class, 'attendance'])->whereNumber('event')->name('registrations.attendance');
+    Route::post('/registrations/{registration}/cancel', [EventRegistrationController::class, 'cancel'])->name('registrations.cancel');
+    Route::post('/registrations/{registration}/remove', [EventRegistrationController::class, 'remove'])->name('registrations.remove');
 });
