@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\EventStatus;
 use App\Enums\RegistrationStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Mail\EventCancelledMail;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\EventStatusChange;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Notifications\PlatformNotification;
 use App\Support\Dates;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Жизненный цикл мероприятия (раздел 7.5). Все переходы проверяются здесь,
@@ -211,7 +213,11 @@ class EventStatusService
             $registration->save();
 
             foreach ($registration->team->activeMemberships as $membership) {
-                $membership->user->notify(new PlatformNotification('event.cancelled', $message, url('/events/'.$event->id)));
+                $member = $membership->user;
+                $member->notify(new PlatformNotification('event.cancelled', $message, url('/events/'.$event->id)));
+                Mail::to($member->email)->queue(new EventCancelledMail(
+                    $member->name, $event->title, Dates::format($event->starts_at), (string) $reason, url('/events/'.$event->id),
+                ));
             }
         }
     }
