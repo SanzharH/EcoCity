@@ -118,6 +118,21 @@ class Event extends Model
         return $this->status === EventStatus::RegistrationOpen && $this->isRegistrationPeriodActive();
     }
 
+    /**
+     * Регистрация «закрыта» для целей изменения состава: статус уже не «Регистрация открыта»
+     * или период регистрации истёк (даже если планировщик ещё не перевёл статус).
+     */
+    public function isRegistrationClosedForChanges(): bool
+    {
+        return $this->status !== EventStatus::RegistrationOpen || now()->greaterThan($this->registration_ends_at);
+    }
+
+    /** Время проведения пересекается с указанным интервалом. */
+    public function overlaps(\DateTimeInterface $startsAt, \DateTimeInterface $endsAt): bool
+    {
+        return $this->starts_at < $endsAt && $this->ends_at > $startsAt;
+    }
+
     /** URL изображения нужного размера или заглушки направления. */
     public function imageUrl(string $size = 'preview'): string
     {
